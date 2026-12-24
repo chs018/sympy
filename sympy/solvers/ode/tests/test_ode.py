@@ -1199,3 +1199,14 @@ def test_issue_29827():
 
     ode = Eq(Derivative(f(x), x), f(x)*(1 - f(x)))
     assert dsolve(ode, f(x), ics={f(0): 0}) == Eq(f(x), 0)
+
+
+def test_issue_12623():
+    t = symbols("t")
+    u = symbols("u", cls=Function)
+    R, L, C, E_0 = symbols("R L C E_0", positive=True)
+    eq = Eq(u(t).diff(t, t) + R/L*u(t).diff(t) + 1/(L*C)*u(t), E_0/(L*C))
+    C1, C2 = symbols("C1 C2")
+    sol = Eq(u(t), C1*exp(t*(-R + sqrt(C*R**2 - 4*L)/sqrt(C))/(2*L)) + C2*exp(-t*(R + sqrt(C*R**2 - 4*L)/sqrt(C))/(2*L)) + E_0)
+    assert dsolve(eq) == sol
+    assert checkodesol(eq, sol) == (True, 0)
